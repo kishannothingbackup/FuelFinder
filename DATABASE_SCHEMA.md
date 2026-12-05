@@ -1,6 +1,6 @@
 # CAMPUS FUEL — Database Schema
 
-All 17 required domain models are implemented in `backend/prisma/schema.prisma` (SQLite for zero-dependency local dev/testing) and mirrored in `backend/prisma/schema.postgresql.prisma` for production PostgreSQL.
+All 17 required domain models are implemented in the single Prisma schema `backend/prisma/schema.postgresql.prisma` (PostgreSQL, Neon). There is no separate SQLite schema — local dev uses the same PostgreSQL schema.
 
 ## Monetary & Quantity Conventions
 - **Amounts:** Integer **paise** (`100 paise = ₹1.00`) to avoid floating-point errors.

@@ -1,84 +1,16 @@
-import bcrypt from 'bcryptjs';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+// Config-only seed: settings, service area, locations, quantity options,
+// pricing and delivery charges. It deliberately creates NO users —
+// real students and admins register through the app. Safe to re-run:
+// every step is an upsert or a "create if missing" check.
 async function main() {
-  console.log('[Seed] Seeding CAMPUS FUEL (CUSAT SOE — Simulated/Demo Mode)...');
+  console.log('[Seed] Seeding CAMPUS FUEL configuration (no demo users)...');
 
-  const adminPass = await bcrypt.hash('Admin@1234', 10);
-  const studentPass = await bcrypt.hash('Student@1234', 10);
-
-  // 1. Primary Administrator
-  const primaryUser = await prisma.user.upsert({
-    where: { email: 'primary.admin@campusfuel.demo' },
-    update: {},
-    create: {
-      email: 'primary.admin@campusfuel.demo',
-      phone: '+919000000001',
-      passwordHash: adminPass,
-      fullName: 'Primary Campus Admin',
-      role: 'PRIMARY_ADMIN',
-      administrator: {
-        create: {
-          adminTier: 'PRIMARY',
-          canToggleLiveOperations: true,
-          canManagePricing: true,
-          canManageAdmins: true,
-        },
-      },
-    },
-    include: { administrator: true },
-  });
-
-  // 2. Collaborator Administrator
-  await prisma.user.upsert({
-    where: { email: 'collab.admin@campusfuel.demo' },
-    update: {},
-    create: {
-      email: 'collab.admin@campusfuel.demo',
-      phone: '+919000000002',
-      passwordHash: adminPass,
-      fullName: 'Collaborator Admin',
-      role: 'COLLABORATOR_ADMIN',
-      administrator: {
-        create: {
-          adminTier: 'COLLABORATOR',
-          canToggleLiveOperations: false,
-          canManagePricing: true,
-          canManageAdmins: false,
-        },
-      },
-    },
-  });
-
-  // 3. Verified Demo Student (Phone-based login, CUSAT SOE)
-  await prisma.user.upsert({
-    where: { phone: '+919876543210' },
-    update: {},
-    create: {
-      email: 'rahul.k@cusat.ac.in',
-      phone: '+919876543210',
-      passwordHash: studentPass,
-      fullName: 'Rahul K',
-      role: 'STUDENT',
-      studentProfile: {
-        create: {
-          collegeEmail: 'rahul.k@cusat.ac.in',
-          collegeEmailVerified: true,
-          institution: 'CUSAT - School of Engineering (SOE)',
-          department: 'Computer Science & Engineering',
-          yearOfStudy: '3rd Year',
-          vehicleNumber: 'KL07CD1024',
-          verificationStatus: 'APPROVED',
-          verifiedByAdminId: primaryUser.administrator?.id,
-          verifiedAt: new Date(),
-        },
-      },
-    },
-  });
-
-  // 4. Application Settings (Demo Mode ON, Live Fuel Ops OFF)
+  // 1. Application Settings (Simulated mode ON, Live Fuel Ops OFF until
+  //    regulatory approvals are verified — see isLiveOperationsEnabled).
   await prisma.applicationSetting.upsert({
     where: { id: 'singleton' },
     update: {},
@@ -90,11 +22,10 @@ async function main() {
       complianceNotes: 'CUSAT SOE Simulated/Demo mode active. Live dispensing disabled pending regulatory approvals.',
       operatingHours: '08:00 AM - 08:00 PM',
       telegramEnabled: true,
-      updatedByAdminId: primaryUser.administrator?.id,
     },
   });
 
-  // 5. CUSAT SOE Campus Service Area (Admin-editable boundary)
+  // 2. CUSAT SOE Campus Service Area (Admin-editable boundary)
   await prisma.serviceArea.deleteMany({});
   const serviceArea = await prisma.serviceArea.create({
     data: {
@@ -123,7 +54,7 @@ async function main() {
     data: presetLocations.map((loc) => ({ ...loc, serviceAreaId: serviceArea.id })),
   });
 
-  // 6. Exact Petrol Quantity Options: 0.5L, 1L, 1.5L, 2L
+  // 3. Exact Petrol Quantity Options: 0.5L, 1L, 1.5L, 2L
   await prisma.petrolQuantityOption.deleteMany({});
   await prisma.petrolQuantityOption.createMany({
     data: [
@@ -134,7 +65,7 @@ async function main() {
     ],
   });
 
-  // 7. Development Pricing (₹100/L = 10000 paise/L, ₹10 delivery = 1000 paise)
+  // 4. Pricing (₹100/L = 10000 paise/L, ₹10 delivery = 1000 paise)
   const activePrice = await prisma.priceConfiguration.findFirst({ where: { isActive: true } });
   if (!activePrice) {
     await prisma.priceConfiguration.create({
@@ -144,7 +75,6 @@ async function main() {
         minOrderPaise: 5000,
         promoDiscountPaise: 0,
         isActive: true,
-        createdByAdminId: primaryUser.administrator?.id,
       },
     });
   }

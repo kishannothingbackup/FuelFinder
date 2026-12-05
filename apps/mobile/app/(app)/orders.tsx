@@ -43,7 +43,6 @@ export default function OrderTrackingScreen() {
   const [config, setConfig] = useState<PublicConfig | null>(null);
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [pushState, setPushState] = useState<PushStatusState | null>(null);
   const [promptVisible, setPromptVisible] = useState(false);
   const [promptDismissed, setPromptDismissed] = useState(() => isPushPromptDismissed());
@@ -77,21 +76,6 @@ export default function OrderTrackingScreen() {
   useEffect(() => {
     refreshPushState();
   }, [refreshPushState]);
-
-  const handleSimUpi = async (outcome: 'SUCCESS' | 'FAILED') => {
-    if (!order || !token) return;
-    setBusy(true);
-    try {
-      const res = await apiRequest<{ order: OrderDetail }>(
-        '/payments/simulate-upi',
-        { method: 'POST', body: JSON.stringify({ orderId: order.id, outcome }) },
-        token
-      );
-      setOrder(res.order);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -199,18 +183,6 @@ export default function OrderTrackingScreen() {
                 </View>
                 <Text style={styles.pinCode}>{order.deliveryPin}</Text>
               </View>
-
-              {/* Simulated UPI Test Controls */}
-              {order.paymentMethod === 'UPI' && order.paymentStatus === 'PAYMENT_PENDING' ? (
-                <View style={styles.simRow}>
-                  <Pressable style={styles.simPrimary} onPress={() => handleSimUpi('SUCCESS')} disabled={busy}>
-                    <Text style={styles.simPrimaryText}>Confirm UPI (Test)</Text>
-                  </Pressable>
-                  <Pressable style={styles.simOutline} onPress={() => handleSimUpi('FAILED')} disabled={busy}>
-                    <Text style={styles.simOutlineText}>Fail UPI</Text>
-                  </Pressable>
-                </View>
-              ) : null}
 
               {/* 5-Stage Operational Timeline */}
               <View style={styles.timeline}>
@@ -332,11 +304,6 @@ const styles = StyleSheet.create({
   pinLabel: { fontSize: 10, fontWeight: '700', color: Colors.taupe, letterSpacing: 0.6 },
   pinSub: { fontSize: 11, color: Colors.cream },
   pinCode: { fontSize: 20, fontWeight: '800', color: Colors.cream, letterSpacing: 3 },
-  simRow: { flexDirection: 'row', gap: 8 },
-  simPrimary: { flex: 1, backgroundColor: Colors.cream, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  simPrimaryText: { color: Colors.espresso, fontSize: 12, fontWeight: '800' },
-  simOutline: { borderWidth: 1, borderColor: Colors.taupe, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
-  simOutlineText: { color: Colors.cream, fontSize: 12, fontWeight: '700' },
   timeline: { gap: 10 },
   tlRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tlDot: {

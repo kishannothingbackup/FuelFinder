@@ -98,6 +98,20 @@ export default function CheckoutScreen() {
         },
         token
       );
+      // No real payment gateway: a UPI order is paid by completing the
+      // simulated UPI payment right here, as part of placing the order.
+      // (The order endpoint is idempotent on idempotencyKey, so retrying
+      // after a failed payment returns the same order, never a duplicate.)
+      if (paymentMethod === 'UPI') {
+        await apiRequest<{ order: { id: string } }>(
+          '/payments/simulate-upi',
+          {
+            method: 'POST',
+            body: JSON.stringify({ orderId: res.order.id, outcome: 'SUCCESS' }),
+          },
+          token
+        );
+      }
       router.replace({ pathname: '/(app)/orders', params: { orderId: res.order.id } });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to confirm order');
@@ -265,7 +279,7 @@ export default function CheckoutScreen() {
               <View>
                 <Text style={styles.payTitle}>UPI Payment</Text>
                 <Text style={[styles.paySub, paymentMethod === 'UPI' && { color: Colors.cream }]}>
-                  Razorpay Test Mode · GPay, PhonePe, UPI ID
+                  Simulated UPI · completes instantly on order
                 </Text>
               </View>
             </View>

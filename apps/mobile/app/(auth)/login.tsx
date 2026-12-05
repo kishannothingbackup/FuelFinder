@@ -26,11 +26,11 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = async (idOverride?: string, passOverride?: string) => {
+  const handleLogin = async () => {
     setError(null);
     setSubmitting(true);
     try {
-      await login(idOverride ?? identifier, passOverride ?? password);
+      await login(identifier, password);
       router.replace('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to sign in');
@@ -83,7 +83,7 @@ export default function LoginScreen() {
             <TextInput
               value={identifier}
               onChangeText={setIdentifier}
-              placeholder="+919876543210"
+              placeholder="+91 90000 00000"
               placeholderTextColor={Colors.taupe}
               keyboardType="phone-pad"
               autoCapitalize="none"
@@ -113,18 +113,6 @@ export default function LoginScreen() {
             ) : (
               <Text style={styles.primaryBtnText}>Sign In</Text>
             )}
-          </Pressable>
-
-          <Pressable
-            style={({ pressed }) => [styles.secondaryBtn, pressed && { opacity: 0.9 }]}
-            onPress={() => {
-              setIdentifier('+919876543210');
-              setPassword('Student@1234');
-              handleLogin('+919876543210', 'Student@1234');
-            }}
-            disabled={submitting}
-          >
-            <Text style={styles.secondaryBtnText}>Demo CUSAT Student Login (Rahul K)</Text>
           </Pressable>
 
           <Pressable
@@ -239,18 +227,6 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: Colors.cream,
     fontSize: 15,
-    fontWeight: '700',
-  },
-  secondaryBtn: {
-    backgroundColor: Colors.mocha,
-    borderRadius: 14,
-    paddingVertical: 13,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  secondaryBtnText: {
-    color: Colors.cream,
-    fontSize: 13,
     fontWeight: '700',
   },
   outlinedBtn: {

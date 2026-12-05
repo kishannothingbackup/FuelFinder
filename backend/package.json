@@ -6,8 +6,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push",
+    "prisma:generate": "prisma generate --schema=prisma/schema.postgresql.prisma",
+    "prisma:push": "prisma db push --schema=prisma/schema.postgresql.prisma",
     "prisma:seed": "tsx prisma/seed.ts",
     "test": "tsx --test src/**/*.test.ts"
   },
