@@ -1,7 +1,6 @@
 import path from 'path';
 import fs from 'fs';
 import QRCode from 'qrcode';
-import PDFDocument from 'pdfkit';
 import { env } from '../config/env';
 
 const DIST_DIR = path.resolve(__dirname, '../../../distribution');
@@ -45,6 +44,10 @@ export async function generateQrSvgString(targetUrl = getValidatedProductionUrl(
 }
 
 export async function generateQrPosterPdfBuffer(targetUrl = getValidatedProductionUrl()): Promise<Buffer> {
+  // Lazy-load pdfkit: its fontkit dependency is ESM-only and crashes the
+  // serverless function at import time (ERR_REQUIRE_ESM). Loading it here
+  // keeps the app booting; only the poster-PDF endpoint is affected.
+  const { default: PDFDocument } = await import('pdfkit');
   const pngBuffer = await generateQrPngBuffer(targetUrl);
 
   return new Promise<Buffer>((resolve, reject) => {
