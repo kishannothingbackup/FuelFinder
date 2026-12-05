@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: campusfuel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: campusfuel
+      POSTGRES_PASSWORD: campusfuel_dev_password
+      POSTGRES_DB: campusfuel
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: campusfuel-backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://campusfuel:campusfuel_dev_password@postgres:5432/campusfuel?schema=public
+    ports:
+      - "4000:4000"
+
+volumes:
+  pgdata:

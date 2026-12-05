@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+*.db
+*.db-journal
+.expo/
+android/
+ios/
+*.apk
+*.aab
+*.jks
+*.keystore
+npm-debug.log*
+yarn-error.log*
