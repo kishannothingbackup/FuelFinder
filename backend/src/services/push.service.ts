@@ -1,27 +1,34 @@
-import * as webpush from 'web-push';
+import type { PushSubscription } from 'web-push';
 import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
 
+// web-push v4 is ESM-only; a top-level import crashes the serverless
+// function at boot (ERR_REQUIRE_ESM on Node 26). Dynamic import() loads
+// ESM fine, so push actually works this way. (The module is cached by
+// Node after the first load, so repeated imports are cheap.)
 export const pushTransport = {
-  sendNotification: (subscription: webpush.PushSubscription, payload: string) =>
-    webpush.sendNotification(subscription, payload),
+  sendNotification: async (subscription: PushSubscription, payload: string) => {
+    const webpush = await import('web-push');
+    return webpush.sendNotification(subscription, payload);
+  },
 };
 
 // In dev, generate ephemeral VAPID keys once if env vars aren't set so Web Push works out of the box
 let resolvedVapid: { publicKey: string; privateKey: string } | null = null;
 
-function getVapidKeys() {
+async function getVapidKeys() {
   if (env.vapidPublicKey && env.vapidPrivateKey) {
     return { publicKey: env.vapidPublicKey, privateKey: env.vapidPrivateKey };
   }
   if (!resolvedVapid) {
+    const webpush = await import('web-push');
     resolvedVapid = webpush.generateVAPIDKeys();
   }
   return resolvedVapid;
 }
 
-export function getPublicVapidKey(): string {
-  return getVapidKeys().publicKey;
+export async function getPublicVapidKey(): Promise<string> {
+  return (await getVapidKeys()).publicKey;
 }
 
 function getPushCopy(status: string, orderCode: string, deliveryLocation: string) {
@@ -96,7 +103,8 @@ export async function sendOrderPushNotification(params: {
   });
   if (subscriptions.length === 0) return;
 
-  const keys = getVapidKeys();
+  const keys = await getVapidKeys();
+  const webpush = await import('web-push');
   webpush.setVapidDetails(env.vapidSubject, keys.publicKey, keys.privateKey);
 
   const copy = getPushCopy(params.status, params.orderCode, params.deliveryLocationName);

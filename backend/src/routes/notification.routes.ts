@@ -6,8 +6,12 @@ import { getPublicVapidKey } from '../services/push.service';
 
 export const notificationRouter = Router();
 
-notificationRouter.get('/vapid-public-key', (_req: Request, res: Response) => {
-  res.json({ publicKey: getPublicVapidKey() });
+notificationRouter.get('/vapid-public-key', async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.json({ publicKey: await getPublicVapidKey() });
+  } catch (err) {
+    next(err);
+  }
 });
 
 const subscribeSchema = z.object({
