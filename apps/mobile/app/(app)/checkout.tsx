@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  payCardSelected: { backgroundColor: Colors.mocha, borderWidth: 2, borderColor: Colors.taupe },
+  payCardSelected: { backgroundColor: Colors.mocha, borderWidth: 1, borderColor: Colors.taupe },
   payLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   payIcon: { width: 40, height: 40, borderRadius: 12, backgroundColor: Colors.espresso, alignItems: 'center', justifyContent: 'center' },
   payTitle: { fontSize: 15, fontWeight: '700', color: Colors.cream },
