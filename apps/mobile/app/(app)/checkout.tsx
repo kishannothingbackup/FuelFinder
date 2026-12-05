@@ -198,17 +198,19 @@ export default function CheckoutScreen() {
                     </Text>
                   </Pressable>
                 ))}
-                <Pressable
-                  onPress={() => {
-                    setOutOfBoundsTest((v) => !v);
-                    setError(null);
-                  }}
-                  style={[styles.chip, outOfBoundsTest && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, outOfBoundsTest && { color: Colors.espresso }]}>
-                    Test Outside Boundary
-                  </Text>
-                </Pressable>
+                {__DEV__ ? (
+                  <Pressable
+                    onPress={() => {
+                      setOutOfBoundsTest((v) => !v);
+                      setError(null);
+                    }}
+                    style={[styles.chip, outOfBoundsTest && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, outOfBoundsTest && { color: Colors.espresso }]}>
+                      Test Outside Boundary
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
               <TextInput
                 value={instructions}

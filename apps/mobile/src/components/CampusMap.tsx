@@ -44,7 +44,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
   return (
     <View style={styles.mapCanvas}>
-      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 393 852" preserveAspectRatio="xMidYMid slice">
+      <Svg style={StyleSheet.absoluteFill} viewBox="0 0 393 852" preserveAspectRatio="xMidYMid slice" fill="none">
         <Rect width="393" height="852" fill={Colors.white} />
         {/* Soft Cream Campus Grounds / Blocks */}
         <Rect x="28" y="90" width="130" height="92" rx="12" fill={Colors.cream} fillOpacity={0.45} />

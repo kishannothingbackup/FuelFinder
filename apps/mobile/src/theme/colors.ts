@@ -48,6 +48,8 @@ export const Colors = {
   borderMochaStrong: 'rgba(110, 71, 59, 0.5)',
   // Soft overlay tints.
   overlayTaupe: 'rgba(167, 141, 120, 0.35)',
+  // Modal backdrop: darkSurfaceContainerLow (#17130F) at 0.78 alpha.
+  overlayDark: 'rgba(23, 19, 15, 0.78)',
 } as const;
 
 /**

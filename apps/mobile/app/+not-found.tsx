@@ -1,18 +1,20 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Text, View } from '@/components/Themed';
 import { Colors } from '../src/theme/colors';
 
 export default function NotFoundScreen() {
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
+      <Stack.Screen options={{ title: 'Petro' }} />
       <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
+        <Text style={styles.title}>You're off the map.</Text>
+        <Text style={styles.body}>This page doesn't exist in Petro.</Text>
 
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+        <Link href="/" asChild>
+          <Pressable style={styles.homeBtn}>
+            <Text style={styles.homeBtnText}>Back to Home</Text>
+          </Pressable>
         </Link>
       </View>
     </>
@@ -25,17 +27,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    backgroundColor: Colors.espresso,
+    gap: 8,
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 22,
+    fontWeight: '800',
+    color: Colors.cream,
+    textAlign: 'center',
   },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
+  body: {
     fontSize: 14,
-    color: Colors.mocha,
+    color: Colors.taupe,
+    textAlign: 'center',
+  },
+  homeBtn: {
+    marginTop: 16,
+    backgroundColor: Colors.cream,
+    borderRadius: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 24,
+  },
+  homeBtnText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: Colors.espresso,
   },
 });

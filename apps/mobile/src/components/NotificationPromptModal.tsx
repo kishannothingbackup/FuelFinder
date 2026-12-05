@@ -158,7 +158,7 @@ export const NotificationPromptModal: React.FC<NotificationPromptModalProps> = (
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(23, 19, 15, 0.78)',
+    backgroundColor: Colors.overlayDark,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,

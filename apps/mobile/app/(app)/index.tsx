@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Bell, User, Search, LocateFixed, Plus, ArrowRight } from 'lucide-react-native';
+import { Bell, User, Search, RotateCcw, Plus, ArrowRight } from 'lucide-react-native';
 import { apiRequest, PublicConfig } from '../../src/api/client';
 import { CampusMap, CampusLocationItem } from '../../src/components/CampusMap';
 import { CampusLogo } from '../../src/components/CampusLogo';
@@ -152,7 +152,7 @@ export default function HomeScreen() {
               }
             }}
           >
-            <LocateFixed size={17} color={Colors.cream} />
+            <RotateCcw size={17} color={Colors.cream} />
           </Pressable>
           <Pressable
             style={[styles.iconBtn, styles.glassDark]}
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   qtyCardSelected: {
     backgroundColor: Colors.mocha,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: Colors.taupe,
   },
   qtyLabel: { fontSize: 14, fontWeight: '700', color: Colors.cream },
